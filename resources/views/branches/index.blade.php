@@ -1,48 +1,81 @@
-@extends('layout')
+@extends('layouts.app')
 
 @section('content')
-    <div class="card">
-        <div class="card-header">Add New Branch</div>
-        <form action="{{ route('branches.store') }}" method="POST">
-            @csrf
-            <div class="form-row">
-                <input type="text" name="branch_name" placeholder="Branch Name" required>
-                <input type="text" name="location" placeholder="Location" required>
-            </div>
-            <button type="submit" class="btn-submit" style="background: margin-top: 15px;">Save Branch</button>
-        </form>
+    <div class="card card-dakki mx-auto" style="max-width: 900px;">
+        <div class="card-header">MANAGE BRANCHES</div>
+        <div class="card-body">
+            <form action="{{ route('branches.store') }}" method="POST">
+                @csrf
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6"><input type="text" name="name" class="form-control"
+                            placeholder="Branch Name (e.g. Main)" required></div>
+                    <div class="col-md-6"><input type="text" name="location" class="form-control" placeholder="Full Address"
+                            required></div>
+                </div>
+                <button type="submit" class="btn btn-dakki w-100 py-2">ADD BRANCH</button>
+            </form>
+        </div>
     </div>
 
-    <div class="card">
-        <div class="card-header">Registered Branches</div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Branch Name</th>
-                    <th>Location</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($branches as $branch)
+    <!-- BOTTOM CARD: Branches Database -->
+    <div class="card card-dakki mx-auto mt-4" style="max-width: 900px;">
+        <div class="card-header text-dakki-blue border-bottom">Branches Database</div>
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
                     <tr>
-                        <td>{{ $branch->branch_name }}</td>
-                        <td>{{ $branch->location }}</td>
-                        <td style="display: flex; gap: 10px;">
-                            <a href="{{ route('branches.edit', $branch->branch_id) }}" class="btn-small"
-                                style="background: #ffc107; text-decoration: none; color: black; padding: 2px 8px; border-radius: 4px;">Edit</a>
-
-                            <form action="{{ route('branches.destroy', $branch->branch_id) }}" method="POST"
-                                onsubmit="return confirm('Delete this branch?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-small"
-                                    style="background: #dc3545; color: white; border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer;">Delete</button>
-                            </form>
-                        </td>
+                        <th>ID</th>
+                        <th>Branch Name</th>
+                        <th>Location</th>
+                        <th style="width:150px;">Action</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse($branches as $branch)
+                        <tr>
+                            <td>{{ $branch->id }}</td>
+                            <td>{{ $branch->name }}</td>
+                            <td>{{ $branch->location }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                    data-bs-target="#editBranch{{ $branch->id }}">Edit</button>
+                                <form action="{{ route('branches.destroy', $branch->id) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Delete this branch?');">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="text-center py-4">No branches found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            <!-- EDIT MODALS -->
+            @foreach($branches as $branch)
+                <div class="modal fade" id="editBranch{{ $branch->id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <form action="{{ route('branches.update', $branch->id) }}" method="POST">
+                            @csrf @method('PUT')
+                            <div class="modal-content">
+                                <div class="modal-header bg-dakki-blue text-white">
+                                    <h5 class="modal-title">Edit Branch</h5>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-2"><label>Branch Name</label><input type="text" name="name"
+                                            class="form-control" value="{{ $branch->name }}" required></div>
+                                    <div class="mb-2"><label>Location</label><input type="text" name="location"
+                                            class="form-control" value="{{ $branch->location }}" required></div>
+                                </div>
+                                <div class="modal-footer"><button type="submit" class="btn btn-dakki w-100">Save</button></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
 @endsection

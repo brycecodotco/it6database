@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Branch;
+use Illuminate\Http\Request;
 
 class BranchController extends Controller
 {
@@ -15,32 +15,28 @@ class BranchController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'branch_name' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'location' => 'required|string|max:255'
         ]);
-        Branch::create($validated);
-        return back()->with('success', 'Branch added successfully!');
-    }
 
-    public function edit($id)
-    {
-        $branch = Branch::findOrFail($id);
-        return view('branches.edit', compact('branch'));
-    }
+        Branch::create($request->all());
 
-    public function update(Request $request, $id)
+        return redirect()->back()->with('success', 'Branch added successfully!');
+    }
+    public function update(Request $request, Branch $branch)
     {
-        $branch = Branch::findOrFail($id);
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'location' => 'required|string|max:255'
+        ]);
         $branch->update($request->all());
-        return redirect()->route('branches.index')->with('success', 'Branch updated!');
+        return redirect()->back()->with('success', 'Branch updated successfully!');
     }
 
-    public function destroy($id)
+    public function destroy(Branch $branch)
     {
-        $branch = Branch::findOrFail($id);
         $branch->delete();
-        return back()->with('success', 'Branch deleted successfully!');
+        return redirect()->back()->with('success', 'Branch deleted successfully!');
     }
-
 }

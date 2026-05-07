@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Category;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -15,30 +15,33 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'category_name' => 'required|string|unique:categories,category_name|max:255'
+        $request->validate([
+            'categories' => 'required|array|min:1',
+            'categories.*.category_name' => 'required|string|max:255|unique:categories,category_name'
         ]);
-        Category::create($validated);
-        return redirect()->route('categories.index')->with('success', 'New category added.');
+
+        foreach ($request->categories as $category) {
+            Category::create([
+                'category_name' => $category['category_name']
+            ]);
+        }
+
+        return redirect()->back()->with('success', count($request->categories) . ' Categories added successfully!');
+
+
+    }
+    public function update(Request $request, Category $category)
+    {
+        $request->validate([
+            'category_name' => 'required|string|max:255|unique:categories,category_name,' . $category->category_id . ',category_id'
+        ]);
+        $category->update(['category_name' => $request->category_name]);
+        return redirect()->back()->with('success', 'Category updated successfully!');
     }
 
-    public function edit($id)
+    public function destroy(Category $category)
     {
-        $category = Category::findOrFail($id);
-        return view('categories.edit', compact('category'));
-    }
-
-    public function update(Request $request, $id)
-    {
-        $category = Category::findOrFail($id);
-        $category->update($request->all());
-        return redirect()->route('categories.index')->with('success', 'Category updated!');
-    }
-
-    public function destroy($id)
-    {
-        $category = Category::findOrFail($id);
         $category->delete();
-        return back()->with('success', 'Category deleted!');
+        return redirect()->back()->with('success', 'Category deleted successfully!');
     }
 }

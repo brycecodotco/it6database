@@ -6,18 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Inventory extends Model
 {
-    protected $table = 'inventory';
-    protected $primaryKey = 'Inv_ID';
-    public $timestamps = false;
-    protected $fillable = [
-        'SKU_ID',
-        'BranchName',
-        'StockLevel'
-    ];
+    public $timestamps = false; 
+    protected $table = 'inventories'; 
 
+    protected $fillable = ['item_id', 'branch_id', 'quantity'];
 
     public function product()
     {
-        return $this->belongsTo(Product::class, 'SKU_ID', 'SKU_ID');
+        return $this->belongsTo(Product::class, 'item_id');
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
     }
 }

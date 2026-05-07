@@ -12,12 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('audit_logs', function (Blueprint $table) {
-          $table->increments('Log_ID'); 
+            $table->increments('Log_ID'); 
             $table->string('SKU_ID', 20);
             $table->string('BranchName', 50);
-            $table->integer('Old_StockLevel'); 
-            $table->integer('New_StockLevel'); 
-            $table->dateTime('ChangeDate')->useCurrent(); 
+            $table->integer('Old_StockLevel');
+            $table->integer('New_StockLevel');
+            $table->dateTime('ChangeDate')->useCurrent(); // Defaults to current_timestamp()
         });
     }
 

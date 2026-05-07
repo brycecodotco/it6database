@@ -9,7 +9,7 @@ class AuditLogController extends Controller
 {
     public function index()
     {
-        $logs = AuditLog::with('product')->orderBy('ChangeDate', 'desc')->get();
+        $logs = AuditLog::orderBy('ChangeDate', 'desc')->paginate(50);
         
         return view('audit.index', compact('logs'));
     }

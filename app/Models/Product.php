@@ -6,20 +6,33 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-    protected $primaryKey = 'SKU_ID';
-    public $incrementing = false;
-    protected $keyType = 'string';
-    public $timestamps = false; 
-
+    public $timestamps = false;
     protected $fillable = [
-        'SKU_ID', 
-        'ProductName', 
-        'Category', 
-        'UnitPrice'
+        'item_code',
+        'name',
+        'description',
+        'category',
+        'price',
+        'image_path'
     ];
 
-    public function inventories()
+
+    public function category()
     {
-        return $this->hasMany(Inventory::class, 'SKU_ID', 'SKU_ID');
+        return $this->belongsTo(Category::class);
+    }
+    public function inventory()
+    {
+        return $this->hasMany(Inventory::class, 'item_id');
+    }
+
+    public function stockInItems()
+    {
+        return $this->hasMany(StockInItem::class, 'item_id');
+    }
+
+    public function stockTransferItems()
+    {
+        return $this->hasMany(StockTransferItem::class, 'item_id');
     }
 }

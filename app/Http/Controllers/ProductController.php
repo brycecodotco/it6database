@@ -2,60 +2,51 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-
     public function index()
     {
-        $products = Product::with('inventories')->get();
-        $categories = Category::all();
-        return view('products.index', compact('products', 'categories'));
+        $products = Product::all();
+        $categories = Category::all(); 
+        return view('products.index', compact('products', 'categories')); 
     }
 
-    public function edit($id)
+    public function store(Request $request)
     {
-        $product = Product::findOrFail($id);
-        $categories = Category::all();
-        return view('products.edit', compact('product', 'categories'));
-    }
-
-    public function create(Request $request)
-    {
-        //
-    }
-
-
-    public function store(Request $request, $id)
-    {
-        $product = Product::findOrFail($id);
-        $product->update($request->all());
-        return redirect()->route('products.index')->with('success', 'Product added to catalog.');
-    }
-
-
-    public function update(Request $request, string $id)
-    {
-        $product = Product::findOrFail($id);
-
-        $validated = $request->validate([
-            'ProductName' => 'required|string|max:100',
-            'Category' => 'required|string|max:50',
-            'UnitPrice' => 'required|numeric|min:0'
+        $request->validate([
+            'products' => 'required|array|min:1',
+            'products.*.item_code' => 'required|string|max:100|unique:products,item_code',
+            'products.*.name' => 'required|string|max:255',
+            'products.*.category' => 'required|string|max:100',
+            'products.*.price' => 'required|numeric',
         ]);
 
-        $product->update($validated);
-        return redirect()->route('products.index')->with('success', 'Product updated.');
+        foreach ($request->products as $productData) {
+            Product::create($productData);
+        }
+
+        return redirect()->back()->with('success', count($request->products) . ' Products added successfully!');
     }
 
-
-    public function destroy(string $id)
+    public function update(Request $request, Product $product) 
     {
-        $product = Product::findOrFail($id);
+        $request->validate([
+            'item_code' => 'required|string|max:100|unique:products,item_code,' . $product->id,
+            'name' => 'required|string|max:255',
+            'category' => 'required|string|max:100',
+            'price' => 'required|numeric',
+        ]);
+        $product->update($request->all());
+        return redirect()->back()->with('success', 'Product updated successfully!');
+    }
+
+    public function destroy(Product $product) 
+    {
         $product->delete();
-        return back()->with('success', 'Product deleted!');
+        return redirect()->back()->with('success', 'Product deleted successfully!');
     }
 }
